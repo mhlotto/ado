@@ -52,6 +52,7 @@ fun TaskDetailScreen(
     var showBulkSubTaskDialog by remember { mutableStateOf(false) }
     var showTemplateSubTaskSheet by remember { mutableStateOf(false) }
     var showEditTaskDialog by remember { mutableStateOf(false) }
+    var taskToDelete by remember { mutableStateOf<Task?>(null) }
     var subTaskToEdit by remember { mutableStateOf<SubTask?>(null) }
     var subTaskToDelete by remember { mutableStateOf<SubTask?>(null) }
     var taskMoveProjects by remember { mutableStateOf<List<Project>>(emptyList()) }
@@ -205,6 +206,23 @@ fun TaskDetailScreen(
                 val updated = repository.updateTask(current, name, description, projectId)
                 task = updated
                 showEditTaskDialog = false
+            } catch (e: Exception) {
+                error = repository.friendlyError(e)
+            }
+        }
+    }
+
+    fun deleteTaskAndNavigateBack(target: Task) {
+        taskToDelete = null
+        showEditTaskDialog = false
+        scope.launch {
+            error = null
+            message = null
+            try {
+                repository.deleteTask(target)
+                task = null
+                subtasks = emptyList()
+                onBack()
             } catch (e: Exception) {
                 error = repository.friendlyError(e)
             }
@@ -520,10 +538,24 @@ fun TaskDetailScreen(
                 destinationLabel = "Project",
                 options = taskMoveProjects.map { MoveOption(it.id, it.name) },
                 initialDestinationId = currentTask.projectId,
+                destructiveActionLabel = "Delete task",
+                onDestructiveAction = {
+                    showEditTaskDialog = false
+                    taskToDelete = currentTask
+                },
                 onDismiss = { showEditTaskDialog = false },
                 onSubmit = ::updateTask,
             )
         }
+    }
+
+    taskToDelete?.let { deletingTask ->
+        ConfirmDeleteDialog(
+            title = "Delete task",
+            message = "Delete \"${deletingTask.name}\" and its subtasks?",
+            onDismiss = { taskToDelete = null },
+            onConfirm = { deleteTaskAndNavigateBack(deletingTask) },
+        )
     }
 
     subTaskToEdit?.let { subTask ->

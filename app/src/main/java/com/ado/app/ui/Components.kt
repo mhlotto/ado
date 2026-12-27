@@ -21,6 +21,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
@@ -1008,6 +1009,8 @@ fun MoveEntityFormDialog(
     destinationLabel: String,
     options: List<MoveOption>,
     initialDestinationId: String,
+    destructiveActionLabel: String? = null,
+    onDestructiveAction: (() -> Unit)? = null,
     onDismiss: () -> Unit,
     onSubmit: (name: String, description: String, destinationId: String) -> Unit,
 ) {
@@ -1066,6 +1069,18 @@ fun MoveEntityFormDialog(
                                 )
                             }
                         }
+                    }
+                }
+                if (destructiveActionLabel != null && onDestructiveAction != null) {
+                    HorizontalDivider(modifier = Modifier.padding(top = 8.dp))
+                    TextButton(
+                        onClick = onDestructiveAction,
+                        colors = ButtonDefaults.textButtonColors(
+                            contentColor = MaterialTheme.colorScheme.error,
+                        ),
+                        modifier = Modifier.align(Alignment.Start),
+                    ) {
+                        Text(destructiveActionLabel)
                     }
                 }
             }
@@ -1201,7 +1216,14 @@ fun ConfirmDeleteDialog(
         title = { Text(title) },
         text = { Text(message) },
         confirmButton = {
-            TextButton(onClick = onConfirm) { Text("Delete") }
+            TextButton(
+                onClick = onConfirm,
+                colors = ButtonDefaults.textButtonColors(
+                    contentColor = MaterialTheme.colorScheme.error,
+                ),
+            ) {
+                Text("Delete")
+            }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) { Text("Cancel") }

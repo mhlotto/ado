@@ -596,7 +596,7 @@ fun ProjectDetailScreen(
     taskToDelete?.let { task ->
         ConfirmDeleteDialog(
             title = "Delete task",
-            message = "Delete ${task.name} and its subtasks?",
+            message = "Delete \"${task.name}\" and its subtasks?",
             onDismiss = { taskToDelete = null },
             onConfirm = { deleteTask(task) },
         )

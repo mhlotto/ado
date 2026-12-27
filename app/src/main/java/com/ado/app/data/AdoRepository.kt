@@ -219,6 +219,7 @@ class AdoRepository(
     suspend fun deleteTask(task: Task) {
         ensureInitialized()
         localStore.deleteTask(task)
+        dataRevision.value += 1
     }
 
     suspend fun reorderTasks(projectId: String, orderedIds: List<String>): List<Task> {
